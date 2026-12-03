@@ -22,8 +22,8 @@ if ! gcc -Wall -Wextra -Werror -o ref "$REF"; then
 fi
 
 echo "${YELLOW}Compiling your version...${RESET}"
-# Compile user code with vbc.h if present
-if ! gcc -Wall -Wextra -Werror -o usr "$USR" "$HDR"; then
+# vbc.h is included by the source; do not compile the header as a separate input.
+if ! gcc -Wall -Wextra -Werror -o usr "$USR"; then
     echo "${RED}Your compilation failed!${RESET}"
     rm -f ref
     exit 1
