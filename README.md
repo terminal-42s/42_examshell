@@ -72,13 +72,13 @@ The main menu provides the following options:
 
 ## 🎮 Exam Quest (memory trainer)
 
-A gamified GUI for committing the exam answers to memory. Currently covers **Rank 03**.
+A gamified GUI for committing the exam answers to memory. Covers **Rank 03** and **Rank 04** (pick the rank on the home screen).
 
 ```bash
 make game
 ```
 
-(or just open `game/index.html` in a browser — no server or dependencies needed.)
+This starts a small local judge (`game/judge/server.py`, Python 3 standard library only) at `http://localhost:4242` and opens it. Press Ctrl+C to stop it. You can also just open `game/index.html` in a browser with no server; everything works except that the super boss falls back to diff judging.
 
 Each solution is split into small blocks, and every block is drilled in four modes of rising difficulty:
 
@@ -89,7 +89,21 @@ Each solution is split into small blocks, and every block is drilled in four mod
 | **Gaps+** | Fill in ~70% of the tokens |
 | **Recall** | Type every line from memory (spacing is free, tokens must match) |
 
-Then a **Boss fight** per exercise: the whole file from memory. You earn XP, combos, stars and a daily streak, and blocks you have recalled come back as spaced-repetition **reviews**. Progress is stored in the browser (`localStorage`).
+Then a **Boss fight** per exercise: the whole file from memory. After that comes the **Super boss**: a blank editor (or the exam's own starting file), no hints.
+
+### Super boss judging
+
+When the game runs through `make game`, the super boss is judged the way the exam is:
+
+- **Compile** (Ctrl/Cmd+B) is free. It runs `cc -Wall -Wextra -Werror` on your file. Errors are listed, clicking one jumps to the line, and the line number turns red in the gutter.
+- **Submit** (Ctrl/Cmd+Enter) counts toward your stars (3 for the first submit, 2 for the second, 1 after that). It compiles your file and runs every test in `game/judge/tests.json`. A failing test shows the command, its stdin, and the expected output next to yours, `cat -e` style, so missing newlines are visible.
+- **Expected output is never written by hand.** Each test also runs the reference solution from `game/solutions/`, and the judge compares stdout and the exit code (stderr is ignored). Exercises where line order doesn't matter (n_queens, powerset, rip) compare sorted lines.
+- Exercises that are only a function (ft_scanf, broken_gnl, ft_popen, picoshell, sandbox) are linked with a small test `main` from `game/judge/harness/`. Those mains also check for leaked file descriptors and leftover child processes.
+- If the judge isn't running, the super boss says so and judges with the old diff against the solution. A failed submit still offers that diff as a hint.
+
+The judge only accepts requests from its own page (it checks the Host and Origin headers), so other websites can't use it to run code on your machine.
+
+You earn XP, combos, stars and a daily streak, and blocks you have recalled come back as spaced-repetition **reviews**. Progress is stored in the browser (`localStorage`). Browsers keep that storage separate for each address, so progress made by opening `game/index.html` as a file doesn't show up under `make game` (and the other way round). To move it, use **Export progress** on one and **Import progress** on the other (bottom of the home screen). Import merges instead of overwriting: the best stars and times, the higher XP, the further review and the newer streak win, so importing never loses progress.
 
 While you train, a **Logic** box at the bottom explains the program in plain words: it hints at what the next line has to do, and once you get it right it shows what that step was for. The **Logic** tab of each exercise shows the whole walkthrough next to the code.
 
@@ -97,7 +111,7 @@ The reference solutions live in `game/solutions/` (`//# id | Title` markers spli
 
 Conventions in every solution, so there is one way to remember them: `#include` lines are in **alphabetical order** (after `#define _GNU_SOURCE`, which must come first), and every value is returned **in parentheses**, `return (x);`. When judging, the order of neighbouring `#include` lines never matters. Neighbouring declarations must be in the written order in **Order** mode, but any order is accepted in **Recall** and the boss fight (a declaration still has to come after a variable it uses). **Gaps** keeps every line in place. `return x;` counts the same as `return (x);`.
 
-For **broken_gnl** the solution is the exam's broken file with only the fixes applied, so you only drill the 17 lines that change; the rest is shown dimmed as context. `build.js` checks that every `//~` line really appears in the broken original. After editing them, run `node game/build.js` to regenerate `game/data.js`.
+For **broken_gnl** the solution is the exam's broken file with only the fixes applied, so you only drill the 17 lines that change; the rest is shown dimmed as context. In Recall and the boss fight, a line that edits an old one shows the old version faded in its place until you type over it (marked with `//- old line` in the solution); brand-new lines stay blank. The Rank 04 ft_popen, picoshell and vbc solutions are written from scratch: vbc doesn't build on the exam's starting file. `build.js` checks that every `//~` and `//-` line really appears in the broken original. After editing them, run `node game/build.js` to regenerate `game/data.js`.
 
 ## 📝 Workspace
 

@@ -9,6 +9,7 @@ char *ft_strchr(char *s, int c)
 {
 //~ Start at position 0
   int i = 0;
+//- while(s[i] != c)
 //? Walk while the string goes on AND this is not c || Was: while(s[i] != c). Adding s[i] && makes it stop at the end mark.
   while(s[i] && s[i] != c)
 //~ Step to the next position
@@ -28,8 +29,10 @@ char *ft_strchr(char *s, int c)
 //~ Declare: destination, source and a byte count
 void *ft_memcpy(void *dest, const void *src, size_t n)
 {
+//- while(--n > 0)
 //? Loop n times, counting n down || Was: while(--n > 0). Test first, then lower n: inside the loop n runs from the last index down to 0.
   while(n-- > 0)
+//- ((char *)dest)[n - 1] = ((char *)src)[n - 1];
 //? Copy the byte at index n || Was: [n - 1] on both sides. n is already the right index now.
     ((char *)dest)[n] = ((char *)src)[n];
 //~ Return the destination
@@ -89,19 +92,23 @@ void *ft_memmove(void *dest, const void *src, size_t n)
 {
 //~ Is the destination after the source?
   if (dest > src)
+//- return ft_memmove(dest, src, n);
 //? Then copy backwards with ft_memcpy || Was: return ft_memmove(dest, src, n); It called itself and never returned.
     return (ft_memcpy(dest, src, n));
 //~ Is it the same place?
   else if (dest == src)
 //~ Then there is nothing to copy
     return (dest);
+//- size_t i = ft_strlen((char *)src) - 1;
 //? A forward index, starting at 0 || Was: size_t i = ft_strlen((char *)src) - 1; The count is n, and we go forward.
   size_t i = 0;
+//- while (i >= 0)
 //? While there are bytes left || Was: while (i >= 0). A size_t is never below 0, so that never ended.
   while (i < n)
   {
 //~ Copy one byte
     ((char *)dest)[i] = ((char *)src)[i];
+//- i--;
 //? Next byte || Was: i--. We go forward now.
     i++;
   }
@@ -129,6 +136,7 @@ char *get_next_line(int fd)
       return (NULL);
 //~ Refill the buffer from the file
     int read_ret = read(fd, b, BUFFER_SIZE);
+//- if (read_ret == -1)
 //? End of file or read error? || Was: if (read_ret == -1) return (NULL); At end of file (0) it looped forever, and on error it leaked ret.
     if (read_ret <= 0)
     {
@@ -140,6 +148,7 @@ char *get_next_line(int fd)
         return (ret);
 //? Otherwise free the line || New. The original leaked it.
       free(ret);
+//- return (NULL);
 //? ...and report that nothing is left || This line was already there, after the old if. It now sits inside the new block.
       return (NULL);
     }

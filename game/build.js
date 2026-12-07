@@ -13,6 +13,7 @@
  *   //! text                  -> what the block is for (one per block)
  *   //? step || why           -> plain-language step for the next code line; "|| why" is optional
  *   //~ text                  -> same, but the line is unchanged from the exam's file: shown, not drilled
+ *   //- old line              -> the exam's version of the next (edited) line; typing modes show it as a ghost
  */
 const fs = require('fs');
 const path = require('path');
@@ -34,6 +35,7 @@ const RANKS = [
 					{
 						id: 'broken_gnl', name: 'broken_gnl', subject: 'rank03/level1/broken_gnl/sub.txt',
 						solution: 'get_next_line.c', original: 'rank03/level1/broken_gnl/broken_gnl.c',
+						header: 'rank03/level1/broken_gnl/get_next_line.h',
 					},
 				],
 			},
@@ -49,19 +51,44 @@ const RANKS = [
 			},
 		],
 	},
+	{
+		id: 'rank04',
+		name: 'Exam Rank 04',
+		levels: [
+			{
+				name: 'Level 1',
+				exercises: [
+					{ id: 'ft_popen', name: 'ft_popen', subject: 'rank04/level1/ft_popen/sub.txt', solution: 'ft_popen.c' },
+					{ id: 'picoshell', name: 'picoshell', subject: 'rank04/level1/picoshell/sub.txt', solution: 'picoshell.c' },
+					{ id: 'sandbox', name: 'sandbox', subject: 'rank04/level1/sandbox/sub.txt', solution: 'sandbox.c' },
+				],
+			},
+			{
+				name: 'Level 2',
+				exercises: [
+					{ id: 'argo', name: 'argo', subject: 'rank04/level2/argo/sub.txt', solution: 'argo.c' },
+					{ id: 'vbc', name: 'vbc', subject: 'rank04/level2/vbc/sub.txt', solution: 'vbc.c' },
+				],
+			},
+		],
+	},
 ];
 
 function parseChunks(src, file) {
 	const chunks = [];
 	let cur = null;
 	let pending = null;
+	let was = null;
 	for (const line of src.replace(/\r/g, '').split('\n')) {
 		const m = line.match(/^\/\/#\s*(.+)$/);
 		const note = line.match(/^\/\/([?!~])\s*(.+)$/);
+		const old = line.match(/^\/\/-\s*(.+)$/);
 		if (m) {
 			const [id, title, flag] = m[1].split('|').map((s) => s.trim());
-			cur = { id, title: title || id, given: flag === 'given', goal: '', lines: [], notes: [], ctx: [] };
+			cur = { id, title: title || id, given: flag === 'given', goal: '', lines: [], notes: [], ctx: [], was: [] };
 			chunks.push(cur);
+		} else if (old && cur) {
+			was = old[1].trim();
 		} else if (note && cur) {
 			if (note[1] === '!') cur.goal = note[2].trim();
 			else pending = { text: note[2].split('||').map((s) => s.trim()), ctx: note[1] === '~' };
@@ -69,14 +96,16 @@ function parseChunks(src, file) {
 			cur.lines.push(line);
 			cur.notes.push(pending && pending.text);
 			cur.ctx.push(!!(pending && pending.ctx));
+			cur.was.push(was);
 			pending = null;
+			was = null;
 		} else if (line.trim()) {
 			throw new Error(`${file}: code before the first //# marker`);
 		}
 	}
 	for (const c of chunks) {
-		while (c.lines.length && !c.lines[0].trim()) { c.lines.shift(); c.notes.shift(); c.ctx.shift(); }
-		while (c.lines.length && !c.lines[c.lines.length - 1].trim()) { c.lines.pop(); c.notes.pop(); c.ctx.pop(); }
+		while (c.lines.length && !c.lines[0].trim()) { c.lines.shift(); c.notes.shift(); c.ctx.shift(); c.was.shift(); }
+		while (c.lines.length && !c.lines[c.lines.length - 1].trim()) { c.lines.pop(); c.notes.pop(); c.ctx.pop(); c.was.pop(); }
 		if (!c.goal) throw new Error(`${file}: block "${c.id}" has no //! goal`);
 		c.lines.forEach((l, i) => {
 			const plain = !l.trim() || /^[{}]$/.test(l.trim());
@@ -107,11 +136,13 @@ function checkContext(chunks, original, file) {
 	const have = new Set(original.split('\n').map(sameCode));
 	for (const c of chunks) c.lines.forEach((l, i) => {
 		if (c.ctx[i] && !have.has(sameCode(l))) throw new Error(`${file}: //~ line "${l.trim()}" is not in the original`);
+		if (c.was[i] && !have.has(sameCode(c.was[i]))) throw new Error(`${file}: //- line "${c.was[i]}" is not in the original`);
+		if (c.was[i] && c.ctx[i]) throw new Error(`${file}: //- on an unchanged line "${l.trim()}"`);
 	});
 }
 
 function allowed(subject) {
-	const m = subject.match(/Allowed functions\s*:\s*([\s\S]*?)\n\s*-{5,}/);
+	const m = subject.match(/Allowed functions\s*:\s*([\s\S]*?)\n\s*[-_]{5,}/);
 	return m ? m[1].replace(/\s+/g, ' ').split(',').map((s) => s.trim()).filter(Boolean) : [];
 }
 
@@ -133,6 +164,7 @@ const data = {
 					allowed: allowed(subject),
 					subject,
 					original,
+					header: ex.header ? { name: path.basename(ex.header), text: res(ex.header).replace(/\r/g, '').trimEnd() } : null,
 					chunks,
 				};
 			}),

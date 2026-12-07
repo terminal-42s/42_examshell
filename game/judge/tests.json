@@ -1,0 +1,166 @@
+{
+  "_doc": "Super boss tests. Expected output is never written here: the judge runs the reference solution (game/solutions) on the same test and compares stdout and the exit code. harness = a main from judge/harness for exercises that are only a function. sort = line order does not matter. stderr is never compared.",
+
+  "filter": {
+    "rank": "rank03", "files": ["filter.c"],
+    "tests": [
+      { "name": "subject example 1", "args": ["abc"], "stdin": "abcdefaaaabcdeabcabcdabc\n" },
+      { "name": "subject example 2", "args": ["ababc"], "stdin": "ababcabababc\n" },
+      { "name": "word split across reads", "args": ["bonjour"], "stdin": "bon bonjour bonjourbonjour bonjou\nbonjour\n" },
+      { "name": "no match, several lines", "args": ["zzz"], "stdin": "hello\nworld\n\n" },
+      { "name": "empty stdin", "args": ["abc"], "stdin": "" },
+      { "name": "no argument", "args": [], "stdin": "abc\n" },
+      { "name": "empty argument", "args": [""], "stdin": "abc\n" },
+      { "name": "two arguments", "args": ["a", "b"], "stdin": "abc\n" }
+    ]
+  },
+  "ft_scanf": {
+    "rank": "rank03", "files": ["ft_scanf.c"], "harness": "ft_scanf.c",
+    "tests": [
+      { "name": "%d %s %c", "args": ["dsc"], "stdin": "42 hello x\n" },
+      { "name": "%d %s %c with extra spaces", "args": ["dsc"], "stdin": "   -7\n\n  word   z" },
+      { "name": "%d%d", "args": ["dd"], "stdin": "12 34" },
+      { "name": "%d%d, second is not a number", "args": ["dd"], "stdin": "12 ab" },
+      { "name": "%d on empty input (EOF)", "args": ["dd"], "stdin": "" },
+      { "name": "%s %s", "args": ["ss"], "stdin": "  foo\tbar  " },
+      { "name": "%c%c keeps spaces", "args": ["cc"], "stdin": " a" },
+      { "name": "literal text in the format", "args": ["lit"], "stdin": "x=3, y=4" },
+      { "name": "literal text does not match", "args": ["lit"], "stdin": "x=3; y=4" }
+    ]
+  },
+  "broken_gnl": {
+    "rank": "rank03", "files": ["get_next_line.c"], "header": "rank03/level1/broken_gnl/get_next_line.h", "harness": "get_next_line.c",
+    "tests": [
+      { "name": "three lines", "stdin": "one\ntwo\nthree\n" },
+      { "name": "no final newline", "stdin": "first\nlast" },
+      { "name": "empty lines", "stdin": "\n\na\n\n" },
+      { "name": "empty input", "stdin": "" },
+      { "name": "BUFFER_SIZE=1", "cflags": ["-D", "BUFFER_SIZE=1"], "stdin": "abc\nde\nf" },
+      { "name": "BUFFER_SIZE=3", "cflags": ["-D", "BUFFER_SIZE=3"], "stdin": "abcdefgh\nij\n\nklmnopqrstuvwxyz" },
+      { "name": "BUFFER_SIZE=10000, long line", "cflags": ["-D", "BUFFER_SIZE=10000"], "stdin_repeat": ["0123456789", 900], "stdin": "\nend\n" }
+    ]
+  },
+  "n_queens": {
+    "rank": "rank03", "files": ["n_queens.c"], "sort": true,
+    "tests": [
+      { "name": "n = 1", "args": ["1"] },
+      { "name": "n = 2 (no solution)", "args": ["2"] },
+      { "name": "n = 4", "args": ["4"] },
+      { "name": "n = 6", "args": ["6"] },
+      { "name": "n = 8", "args": ["8"] }
+    ]
+  },
+  "permutations": {
+    "rank": "rank03", "files": ["permutations.c"],
+    "tests": [
+      { "name": "a", "args": ["a"] },
+      { "name": "ab", "args": ["ab"] },
+      { "name": "abc", "args": ["abc"] },
+      { "name": "unsorted input: cba", "args": ["cba"] },
+      { "name": "dacb", "args": ["dacb"] }
+    ]
+  },
+  "powerset": {
+    "rank": "rank03", "files": ["powerset.c"], "sort": true,
+    "tests": [
+      { "name": "5 from 1 2 3 4 5", "args": ["5", "1", "2", "3", "4", "5"] },
+      { "name": "3 from 1 0 2 4 5 3", "args": ["3", "1", "0", "2", "4", "5", "3"] },
+      { "name": "12 from 5 2 1 8 4 3 7 11", "args": ["12", "5", "2", "1", "8", "4", "3", "7", "11"] },
+      { "name": "0 from 1 -1 (empty subset)", "args": ["0", "1", "-1"] },
+      { "name": "no solution", "args": ["100", "1", "2"] },
+      { "name": "empty set", "args": ["0"] }
+    ]
+  },
+  "rip": {
+    "rank": "rank03", "files": ["rip.c"], "sort": true,
+    "tests": [
+      { "name": "(()", "args": ["(()"] },
+      { "name": "already balanced", "args": ["((()()())())"] },
+      { "name": "()())()", "args": ["()())()"] },
+      { "name": "(()(()(", "args": ["(()(()("] },
+      { "name": "))((", "args": ["))(("] }
+    ]
+  },
+  "tsp": {
+    "rank": "rank03", "files": ["tsp.c"], "link": ["-lm"],
+    "tests": [
+      { "name": "subject 8-city grid", "stdin": "0, 0\n1, 0\n2, 0\n0, 1\n1, 1\n2, 1\n1, 2\n2, 2\n" },
+      { "name": "square", "stdin": "1, 1\n0, 1\n1, 0\n0, 0\n" },
+      { "name": "one city", "stdin": "3, 4\n" },
+      { "name": "two cities", "stdin": "0, 0\n3, 4\n" },
+      { "name": "11 cities", "stdin": "0, 0\n5, 1\n2, 7\n9, 3\n4, 4\n8, 8\n1, 9\n6, 2\n3, 3\n7, 6\n2, 2\n", "timeout": 20 }
+    ]
+  },
+
+  "ft_popen": {
+    "rank": "rank04", "files": ["ft_popen.c"], "harness": "ft_popen.c",
+    "tests": [
+      { "name": "'r': read a command's output", "args": ["read"] },
+      { "name": "'w': write into a command's input", "args": ["write"] },
+      { "name": "subject example: printf | grep c", "args": ["chain"] },
+      { "name": "invalid parameters return -1", "args": ["invalid"] },
+      { "name": "command that does not exist", "args": ["badcmd"] },
+      { "name": "50 calls leak no fds", "args": ["loop"] }
+    ]
+  },
+  "picoshell": {
+    "rank": "rank04", "files": ["picoshell.c"], "harness": "picoshell.c",
+    "tests": [
+      { "name": "single command", "args": ["echo", "hello"] },
+      { "name": "echo | cat", "args": ["echo", "test", "|", "cat"] },
+      { "name": "subject: echo squalala | cat | sed", "args": ["echo", "squalala", "|", "cat", "|", "sed", "s/a/b/g"] },
+      { "name": "four commands", "args": ["echo", "aaa bbb ccc", "|", "sed", "s/a/x/g", "|", "sed", "s/b/y/g", "|", "sed", "s/c/z/g"] },
+      { "name": "reads stdin through the pipeline", "args": ["cat", "|", "tr", "a-z", "A-Z"], "stdin": "shout\n" },
+      { "name": "grep with no match", "args": ["echo", "hello", "|", "grep", "xyz"] }
+    ]
+  },
+  "sandbox": {
+    "rank": "rank04", "files": ["sandbox.c"], "harness": "sandbox.c",
+    "tests": [
+      { "name": "nice function", "args": ["nice"] },
+      { "name": "nice function, slow but in time", "args": ["slow_ok"] },
+      { "name": "exits with code 42", "args": ["exit"] },
+      { "name": "segfault", "args": ["segv"] },
+      { "name": "abort", "args": ["abort"] },
+      { "name": "infinite loop times out", "args": ["loop"] },
+      { "name": "sleeps too long", "args": ["sleep"] },
+      { "name": "ignores SIGALRM and loops", "args": ["ign_alarm"] },
+      { "name": "verbose off prints nothing", "args": ["segv", "quiet"] }
+    ]
+  },
+  "argo": {
+    "rank": "rank04", "files": ["argo.c"],
+    "tests": [
+      { "name": "number", "args": ["/dev/stdin"], "stdin": "1" },
+      { "name": "string", "args": ["/dev/stdin"], "stdin": "\"bonjour\"" },
+      { "name": "escapes", "args": ["/dev/stdin"], "stdin": "\"escape! \\\" \\\\ \"" },
+      { "name": "map", "args": ["/dev/stdin"], "stdin": "{\"tomatoes\":42,\"potatoes\":234}" },
+      { "name": "nested maps", "args": ["/dev/stdin"], "stdin": "{\"recursion\":{\"recursion\":{\"recursion\":{\"recursion\":\"recursion\"}}}}" },
+      { "name": "empty map", "args": ["/dev/stdin"], "stdin": "{}" },
+      { "name": "unfinished string", "args": ["/dev/stdin"], "stdin": "\"unfinished string" },
+      { "name": "unfinished string ending in \\\"", "args": ["/dev/stdin"], "stdin": "\"unfinished string 2\\\"" },
+      { "name": "map value missing", "args": ["/dev/stdin"], "stdin": "{\"no value?\":}" },
+      { "name": "space is an invalid token", "args": ["/dev/stdin"], "stdin": "{\"a\": 1}" },
+      { "name": "empty input", "args": ["/dev/stdin"], "stdin": "" }
+    ]
+  },
+  "vbc": {
+    "rank": "rank04", "files": ["vbc.c"],
+    "tests": [
+      { "name": "1", "args": ["1"] },
+      { "name": "2+3", "args": ["2+3"] },
+      { "name": "3*4+5", "args": ["3*4+5"] },
+      { "name": "3+4*5", "args": ["3+4*5"] },
+      { "name": "(3+4)*5", "args": ["(3+4)*5"] },
+      { "name": "deep nesting", "args": ["(((((2+2)*2+2)*2+2)*2+2)*2+2)*2"] },
+      { "name": "1+ (end of input)", "args": ["1+"] },
+      { "name": "1+2) (stray paren)", "args": ["1+2)"] },
+      { "name": "1+2+3+4+5", "args": ["1+2+3+4+5"] },
+      { "name": "(((((((3)))))))", "args": ["(((((((3)))))))"] },
+      { "name": "subject long expression", "args": ["((6*6+7+5+8)*(1+0+4*8+7)+2)+4*(1+2)"] },
+      { "name": "two-digit number", "args": ["((1+3)*12+(3*(2+6))"] },
+      { "name": "empty expression", "args": [""] },
+      { "name": "unexpected letter", "args": ["2*a"] }
+    ]
+  }
+}
